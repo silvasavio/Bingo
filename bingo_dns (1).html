@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Bingo D&amp;S</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+html,body{height:100%;width:100%;overflow-x:hidden;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:#F7F3EE;min-height:100vh;}
+#splash{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;min-height:100vh;padding:40px 24px 60px;text-align:center;}
+.logo-ring{width:88px;height:88px;border-radius:50%;background:#2C2420;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin-bottom:20px;}
+.logo-ring svg{width:46px;height:46px;}
+.splash-title{font-size:30px;font-weight:800;color:#2C2420;letter-spacing:0.06em;margin-bottom:4px;}
+.splash-sub{font-size:13px;color:#9A8A7A;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:36px;}
+.field-label{display:block;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#9A8A7A;margin-bottom:8px;text-align:left;}
+.name-wrap{width:100%;max-width:300px;margin-bottom:14px;}
+.name-wrap input{width:100%;padding:14px 16px;font-size:16px;border:1.5px solid #C9A97A;border-radius:12px;background:#FEFCF9;color:#2C2420;outline:none;-webkit-appearance:none;appearance:none;}
+.name-wrap input:focus{border-color:#2C2420;}
+.btn-start{width:100%;max-width:300px;padding:15px;font-size:16px;font-weight:700;letter-spacing:0.06em;background:#2C2420;color:#F5E6CF;border:none;border-radius:12px;cursor:pointer;-webkit-appearance:none;appearance:none;}
+.btn-start:active{opacity:0.75;}
+.rules-box{margin-top:28px;padding:16px 18px;background:#FEFCF9;border:1px solid #DDD0BE;border-radius:12px;max-width:300px;width:100%;text-align:left;}
+.rules-title{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#C9A97A;font-weight:700;margin-bottom:10px;}
+.rules-box p{font-size:12px;color:#5A4A38;line-height:1.6;}
+.rules-box p+p{margin-top:6px;}
+
+#game{display:none;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;width:100%;padding-bottom:32px;}
+.game-header{width:100%;background:#2C2420;padding:14px 18px 12px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;}
+.game-header-title{font-size:17px;font-weight:800;color:#F5E6CF;letter-spacing:0.06em;}
+.game-header-name{font-size:12px;color:#C9A97A;letter-spacing:0.06em;margin-top:2px;}
+.score-label{font-size:10px;color:#A08060;letter-spacing:0.08em;text-align:right;}
+.score-num{font-size:22px;font-weight:800;color:#C9A97A;text-align:right;}
+.progress-bar-wrap{width:100%;height:5px;background:#DDD0BE;}
+.progress-bar{height:5px;background:#C9A97A;-webkit-transition:width 0.4s ease;transition:width 0.4s ease;width:0%;}
+.card-info{padding:10px 16px 4px;width:100%;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;}
+.card-num-txt{font-size:11px;color:#A09080;letter-spacing:0.06em;}
+.btn-next-card{font-size:11px;color:#C9A97A;background:none;border:1px solid #C9A97A;border-radius:20px;padding:4px 10px;cursor:pointer;-webkit-appearance:none;letter-spacing:0.04em;}
+.btn-next-card:active{opacity:0.6;}
+
+.grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px;padding:6px 12px 12px;width:100%;}
+.cell{
+  background:#FEFCF9;border:1.5px solid #DDD0BE;border-radius:12px;
+  padding:10px 7px;
+  width:calc(33.333% - 6px);
+  min-height:90px;
+  display:-webkit-flex;display:flex;
+  -webkit-flex-direction:column;flex-direction:column;
+  -webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;
+  text-align:center;font-size:11.5px;line-height:1.4;color:#2C2420;
+  cursor:pointer;position:relative;
+  -webkit-user-select:none;user-select:none;
+}
+.cell:active{opacity:0.7;}
+.cell.done{background:#2C2420;border-color:#2C2420;color:#F5E6CF;}
+.check{display:none;position:absolute;top:6px;right:6px;width:16px;height:16px;background:#C9A97A;border-radius:50%;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;}
+.cell.done .check{display:-webkit-flex;display:flex;}
+.check svg{width:9px;height:9px;}
+.gold-line{width:28px;height:1.5px;background:#C9A97A;margin-bottom:6px;border-radius:1px;display:none;}
+.cell.done .gold-line{display:block;}
+
+#win-screen{display:none;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;background:#F7F3EE;}
+.win-ring{width:100px;height:100px;border-radius:50%;background:#2C2420;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin-bottom:24px;-webkit-animation:pop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;animation:pop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;}
+@-webkit-keyframes pop{from{-webkit-transform:scale(0.3);opacity:0;}to{-webkit-transform:scale(1);opacity:1;}}
+@keyframes pop{from{transform:scale(0.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+.win-ring svg{width:52px;height:52px;}
+.win-title{font-size:44px;font-weight:800;color:#2C2420;letter-spacing:0.04em;margin-bottom:6px;}
+.win-sub{font-size:15px;color:#8A7A6A;margin-bottom:8px;}
+.win-card{font-size:12px;color:#C9A97A;letter-spacing:0.08em;margin-bottom:32px;}
+.btn-win{display:block;padding:14px 0;font-size:15px;font-weight:700;background:#2C2420;color:#F5E6CF;border:none;border-radius:12px;cursor:pointer;-webkit-appearance:none;letter-spacing:0.06em;margin-bottom:12px;width:220px;text-align:center;}
+.btn-win:active{opacity:0.75;}
+.btn-win-outline{display:block;padding:13px 0;font-size:15px;font-weight:600;background:transparent;color:#2C2420;border:1.5px solid #C9A97A;border-radius:12px;cursor:pointer;-webkit-appearance:none;letter-spacing:0.06em;width:220px;text-align:center;}
+.btn-win-outline:active{opacity:0.6;}
+.confetti-dot{position:fixed;pointer-events:none;-webkit-animation:fall linear both;animation:fall linear both;}
+@-webkit-keyframes fall{from{-webkit-transform:translateY(-20px) rotate(0deg);opacity:1;}to{-webkit-transform:translateY(110vh) rotate(720deg);opacity:0;}}
+@keyframes fall{from{transform:translateY(-20px) rotate(0deg);opacity:1;}to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="logo-ring">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="20" stroke="#C9A97A" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+      <path d="M24 9L26.8 18.6H37L28.6 24.4L31.4 34L24 28.2L16.6 34L19.4 24.4L11 18.6H21.2Z" fill="#C9A97A"/>
+    </svg>
+  </div>
+  <div class="splash-title">BINGO D&amp;S</div>
+  <div class="splash-sub">Daniela &amp; Sávio · 30 Abril 2025</div>
+  <div class="name-wrap">
+    <label class="field-label">O teu nome</label>
+    <input type="text" id="player-name" placeholder="ex: Toni" autocomplete="off" maxlength="30" autocorrect="off" autocapitalize="words" spellcheck="false">
+  </div>
+  <button class="btn-start" onclick="startGame()">Começar o Bingo</button>
+  <div class="rules-box">
+    <div class="rules-title">Regras</div>
+    <p>1 — Ganha a primeira pessoa a completar todos os desafios e a gritar Bingo!</p>
+    <p>2 — Todos os desafios devem ser comprovados por foto, vídeo ou testemunhas.</p>
+  </div>
+</div>
+
+<div id="game">
+  <div class="game-header">
+    <div>
+      <div class="game-header-title">BINGO D&amp;S</div>
+      <div class="game-header-name" id="header-name"></div>
+    </div>
+    <div>
+      <div class="score-label">COMPLETOS</div>
+      <div class="score-num" id="score-display">0/9</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="card-info">
+    <span class="card-num-txt" id="card-num-txt"></span>
+    <button class="btn-next-card" onclick="newCard()">+ Nova cartela</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div id="win-screen">
+  <div class="win-ring">
+    <svg viewBox="0 0 56 56" fill="none"><path d="M12 28L22 38L44 16" stroke="#C9A97A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="win-title">BINGO!</div>
+  <div class="win-sub" id="win-sub"></div>
+  <div class="win-card" id="win-card"></div>
+  <button class="btn-win" onclick="newCard()">Nova cartela</button>
+  <button class="btn-win-outline" onclick="goSplash()">Mudar de jogador</button>
+</div>
+
+<script>
+var FACIL=[
+  "A m\u00e3e da noiva chora","A m\u00e3e do noivo chora","A noiva chora","O noivo chora",
+  "Selfie com uma av\u00f3 da noiva","Beber um shot com o noivo","Beber um shot com a noiva",
+  "Selfie com os noivos com os \u00f3culos brancos","Come\u00e7am a dan\u00e7ar o esquema",
+  "Selfie com os cisnes","H\u00e1 DJ","H\u00e1 fogo de artif\u00edcio","Noivos aparecem com tochas",
+  "O bolo tem andares","Encontra uma gr\u00e1vida e d\u00e1-lhe um conselho",
+  "Encontra o di\u00e1cono e pede-lhe uma b\u00ean\u00e7\u00e3o","Foto com algu\u00e9m vestido de preto",
+  "Convidado claramente b\u00eabedo antes da refei\u00e7\u00e3o","Noivo pisa o vestido da noiva",
+  "Sobrinho da noiva arrasa na pista de dan\u00e7a","O pai da noiva chora","O pai do noivo chora",
+  "Dar comida na boca a um noivo","Abra\u00e7ar uma pessoa que conheceram hoje",
+  "Fazer um pen\u00e1lti","Selfie com o amigo do pap\u00e1"
+];
+var MEDIO=[
+  "Algu\u00e9m parte um copo sem querer","Fazer um brinde (com \u00e1lcool) com o V\u00edtor",
+  "Foto com algu\u00e9m a usar a mesma cor","Algu\u00e9m dan\u00e7a com a gravata na cabe\u00e7a",
+  "Come\u00e7ar um comboio","A m\u00fasica da Da-ni-e-la \u00e9 cantada",
+  "H\u00e1 um momento musical dos noivos","O noivo tem uma surpresa para a noiva",
+  "A noiva tem uma surpresa para o noivo","Existem garrafas com r\u00f3tulos personalizados",
+  "H\u00e1 m\u00fasica ao vivo","Selfie com algu\u00e9m que est\u00e1 noivo",
+  "Pai pisa os p\u00e9s da noiva durante a dan\u00e7a",
+  "Canta-se o 'Mundo Sabe' a meio da refei\u00e7\u00e3o","Telefone toca durante a celebra\u00e7\u00e3o"
+];
+var DIFICIL=[
+  "A Isabel dorme","Algu\u00e9m faz um brinde constrangedor",
+  "Casal vai a fazer Pand\u00e3 Azul","Casal vai a fazer Pand\u00e3 Laranja",
+  "Casal vai a fazer Pand\u00e3 Rosa","Casal vai a fazer Pand\u00e3 Verde",
+  "Casal vai a fazer Pand\u00e3 Castanho","Fazer um brinde aos noivos com discurso",
+  "Fazer um brinde aos pais dos noivos com discurso",
+  "Madrinha come\u00e7a a chorar durante o discurso",
+  "Padrinho come\u00e7a a chorar durante o discurso",
+  "Padrinho improvisa o discurso no momento",
+  "Algu\u00e9m aparece com vestido branco e \u00e9 convidado a sair",
+  "H\u00e1 um flash mob","H\u00e1 um momento musical do noivo","H\u00e1 um momento musical da noiva",
+  "O Jubas aparece","Noivo acaba com a gravata na cabe\u00e7a","Noivo acaba na 'piscina'",
+  "Pedir para a mesa rezar a s\u00e9rio antes da refei\u00e7\u00e3o","Roubar o topo do bolo",
+  "Trocar de lugar durante 10' com algu\u00e9m que tenha esta miss\u00e3o tamb\u00e9m"
+];
+
+var playerName='';
+var cardSeed=0;
+var items=[];
+var done=[];
+
+function mkRng(seed){
+  var s=(seed^0x12345678)>>>0;
+  return function(){
+    s=Math.imul(s^(s>>>16),0x45d9f3b)|0;
+    s=Math.imul(s^(s>>>16),0x45d9f3b)|0;
+    s=s^(s>>>16);
+    return((s>>>0)/4294967296);
+  };
+}
+
+function shuffle(arr,r){
+  var a=arr.slice(),i,j,t;
+  for(i=a.length-1;i>0;i--){j=Math.floor(r()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+
+function pickCard(seed){
+  var f=shuffle(FACIL,mkRng(seed)).slice(0,3);
+  var m=shuffle(MEDIO,mkRng(seed+1111)).slice(0,3);
+  var d=shuffle(DIFICIL,mkRng(seed+2222)).slice(0,3);
+  return shuffle(f.concat(m,d),mkRng(seed+3333));
+}
+
+function startGame(){
+  playerName=(document.getElementById('player-name').value||'').trim()||'Convidado';
+  cardSeed=Math.floor(Math.random()*89999)+10000;
+  loadCard(cardSeed);
+  document.getElementById('splash').style.display='none';
+  document.getElementById('win-screen').style.display='none';
+  document.getElementById('game').style.display='-webkit-flex';
+  document.getElementById('game').style.display='flex';
+}
+
+function loadCard(seed){
+  cardSeed=seed;
+  items=pickCard(seed);
+  done=[];
+  for(var i=0;i<9;i++)done.push(false);
+  document.getElementById('header-name').textContent=playerName;
+  document.getElementById('card-num-txt').textContent='Cartela #'+String(seed).padStart(5,'0');
+  renderGrid();
+}
+
+function newCard(){
+  var next=((cardSeed*1103515245+12345)&0x7fffffff)%89999+10000;
+  document.getElementById('win-screen').style.display='none';
+  document.getElementById('game').style.display='-webkit-flex';
+  document.getElementById('game').style.display='flex';
+  loadCard(next);
+}
+
+function goSplash(){
+  document.getElementById('win-screen').style.display='none';
+  document.getElementById('game').style.display='none';
+  document.getElementById('splash').style.display='-webkit-flex';
+  document.getElementById('splash').style.display='flex';
+}
+
+function cellHTML(idx){
+  return '<div class="check"><svg viewBox="0 0 9 9" fill="none"><path d="M1 4.5L3.5 7L8 2" stroke="#2C2420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'+
+    '<div class="gold-line"></div>'+
+    '<span>'+items[idx]+'</span>';
+}
+
+function renderGrid(){
+  var grid=document.getElementById('grid');
+  grid.innerHTML='';
+  for(var i=0;i<9;i++){
+    var cell=document.createElement('div');
+    cell.className='cell'+(done[i]?' done':'');
+    cell.innerHTML=cellHTML(i);
+    cell.setAttribute('data-idx',i);
+    cell.addEventListener('click',handleCellClick);
+    grid.appendChild(cell);
+  }
+  updateProgress();
+}
+
+function handleCellClick(e){
+  var idx=parseInt(this.getAttribute('data-idx'),10);
+  done[idx]=!done[idx];
+  this.className='cell'+(done[idx]?' done':'');
+  updateProgress();
+  var all=true;
+  for(var j=0;j<9;j++){if(!done[j]){all=false;break;}}
+  if(all){var self=this;setTimeout(showWin,350);}
+}
+
+function updateProgress(){
+  var count=0;
+  for(var i=0;i<9;i++){if(done[i])count++;}
+  document.getElementById('score-display').textContent=count+'/9';
+  document.getElementById('progress-bar').style.width=Math.round(count/9*100)+'%';
+}
+
+function showWin(){
+  document.getElementById('game').style.display='none';
+  document.getElementById('win-sub').textContent='Parabéns, '+playerName+'! Grita Bingo!';
+  document.getElementById('win-card').textContent='Cartela #'+String(cardSeed).padStart(5,'0');
+  document.getElementById('win-screen').style.display='-webkit-flex';
+  document.getElementById('win-screen').style.display='flex';
+  launchConfetti();
+}
+
+function launchConfetti(){
+  var cols=['#C9A97A','#2C2420','#F5E6CF','#A08060','#DDD0BE','#E8D8C0'];
+  for(var i=0;i<55;i++){
+    (function(n){
+      setTimeout(function(){
+        var el=document.createElement('div');
+        el.className='confetti-dot';
+        var sz=5+Math.random()*8;
+        var dur=(1.3+Math.random()*1.4).toFixed(2);
+        var del=(Math.random()*0.4).toFixed(2);
+        el.style.cssText='left:'+Math.floor(Math.random()*100)+'vw;top:-10px;'+
+          'background:'+cols[Math.floor(Math.random()*cols.length)]+';'+
+          'width:'+sz.toFixed(1)+'px;height:'+sz.toFixed(1)+'px;'+
+          'border-radius:'+(Math.random()>0.5?'50%':'3px')+';'+
+          '-webkit-animation-duration:'+dur+'s;animation-duration:'+dur+'s;'+
+          '-webkit-animation-delay:'+del+'s;animation-delay:'+del+'s;';
+        document.body.appendChild(el);
+        setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},3000);
+      },n*28);
+    })(i);
+  }
+}
+
+document.getElementById('player-name').addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.keyCode===13){
+    e.preventDefault();startGame();
+  }
+});
+</script>
+</body>
+</html>
